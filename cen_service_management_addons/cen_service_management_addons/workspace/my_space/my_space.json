@@ -1,0 +1,107 @@
+{
+ "charts": [],
+ "content": "[{\"id\":\"79cO0p9aqc\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\">My Space</span>\",\"col\":12}},{\"id\":\"plBDJ26nGa\",\"type\":\"card\",\"data\":{\"card_name\":\"Job Card\",\"col\":4}},{\"id\":\"IyPlWORtQq\",\"type\":\"card\",\"data\":{\"card_name\":\"Invoice\",\"col\":4}},{\"id\":\"bcVarN1r_w\",\"type\":\"card\",\"data\":{\"card_name\":\"Day End Reports\",\"col\":4}}]",
+ "creation": "2026-01-06 10:23:26.280242",
+ "custom_blocks": [],
+ "docstatus": 0,
+ "doctype": "Workspace",
+ "for_user": "",
+ "hide_custom": 0,
+ "icon": "today",
+ "idx": 0,
+ "indicator_color": "green",
+ "is_hidden": 0,
+ "label": "My Space",
+ "links": [
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Job Card",
+   "link_count": 1,
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Service Job Card",
+   "link_count": 0,
+   "link_to": "Service Job Card",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Invoice",
+   "link_count": 1,
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Sales Invoice",
+   "link_count": 0,
+   "link_to": "Sales Invoice",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Day End Reports",
+   "link_count": 3,
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Customer",
+   "link_count": 0,
+   "link_to": "Customer Wise Day End Report",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Item",
+   "link_count": 0,
+   "link_to": "Item Wise Day End Report",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Payment",
+   "link_count": 0,
+   "link_to": "Payment Wise Day End Report",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  }
+ ],
+ "modified": "2026-01-06 10:27:49.812235",
+ "modified_by": "Administrator",
+ "module": "Cen Service Management Addons",
+ "name": "My Space",
+ "number_cards": [],
+ "owner": "Administrator",
+ "parent_page": "",
+ "public": 1,
+ "quick_lists": [],
+ "roles": [],
+ "sequence_id": 1.0,
+ "shortcuts": [],
+ "title": "My Space"
+}

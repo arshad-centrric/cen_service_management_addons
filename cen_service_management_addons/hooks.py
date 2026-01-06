@@ -5,6 +5,28 @@ app_description = "App for managing day to day activities of a service based cli
 app_email = "support@centrric.com"
 app_license = "mit"
 
+
+
+fixtures = [
+    # Export the Client Script attached to Service Job Card
+    {
+        "dt": "Client Script",
+        "filters": [
+            ["dt", "=", "Service Job Card"]
+        ]
+    },
+    # Export the specific Custom Field added to Sales Invoice
+    {
+        "dt": "Custom Field",
+        "filters": [
+            ["dt", "=", "Sales Invoice"],
+            ["fieldname", "=", "custom_source_job_card"]
+        ]
+    }
+]
+
+
+
 # Apps
 # ------------------
 
