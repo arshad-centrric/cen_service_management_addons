@@ -6,8 +6,8 @@ from frappe import _
 def execute(filters=None):
     columns = get_columns()
     data = get_data(filters)
-    # We do NOT return a chart or report_summary here, 
-    # relying on the standard JS grid to generate the footer.
+    # We return standard columns and data. 
+    # The JS grid handles the footer totals automatically based on currency field.
     return columns, data
 
 def get_columns():
@@ -39,26 +39,12 @@ def get_columns():
             "fieldtype": "Date",
             "width": 100
         },
-        # --- NUMERIC COLUMNS WITH CURRENCY OPTIONS ---
+        # --- SINGLE AMOUNT COLUMN (Positive for Sales, Negative for Returns) ---
         {
             "fieldname": "amount",
-            "label": _("Amount"),
-            "fieldtype": "Currency",
-            "options": "currency",  # Links to the hidden currency column
-            "width": 120
-        },
-        {
-            "fieldname": "return_amount",
-            "label": _("Return Amount"),
-            "fieldtype": "Currency",
-            "options": "currency",
-            "width": 120
-        },
-        {
-            "fieldname": "total",
             "label": _("Total"),
             "fieldtype": "Currency",
-            "options": "currency",
+            "options": "currency", 
             "width": 120
         },
         {
@@ -87,7 +73,7 @@ def get_columns():
             "label": _("Currency"),
             "fieldtype": "Link",
             "options": "Currency",
-            "hidden": 1, # This hides it from the grid but keeps it for logic
+            "hidden": 1, 
             "width": 50
         }
     ]
@@ -95,11 +81,15 @@ def get_columns():
 def get_data(filters):
     conditions = ""
     
+    # 1. Dynamic Conditions
     if filters.get("customer"):
         conditions += " AND si.customer = %(customer)s"
     
     conditions += " AND si.posting_date BETWEEN %(from_date)s AND %(to_date)s"
 
+    # 2. SQL Query 
+    # We fetch raw values directly from DB. 
+    # ERPNext automatically stores Return Invoices as negative numbers.
     sql_query = """
         SELECT
             si.name as invoice_no,
@@ -124,11 +114,11 @@ def get_data(filters):
     if not invoices:
         return []
 
-    # --- Pre-fetch Payment Modes ---
+    # 3. Pre-fetch Payment Modes (Optimization)
     invoice_ids = [d.invoice_no for d in invoices]
     payment_map = {}
 
-    # 1. Payment Entry Link
+    # A. Fetch from Payment Entry
     linked_payments = frappe.db.sql("""
         SELECT ref.reference_name as invoice, pe.mode_of_payment
         FROM `tabPayment Entry` pe
@@ -139,7 +129,7 @@ def get_data(filters):
     for lp in linked_payments:
         payment_map.setdefault(lp.invoice, set()).add(lp.mode_of_payment)
 
-    # 2. Internal Invoice Payment
+    # B. Fetch from Sales Invoice Payment (POS / Internal)
     internal_payments = frappe.db.sql("""
         SELECT parent as invoice, mode_of_payment 
         FROM `tabSales Invoice Payment` 
@@ -149,8 +139,8 @@ def get_data(filters):
     for ip in internal_payments:
         payment_map.setdefault(ip.invoice, set()).add(ip.mode_of_payment)
 
-    # --- Fetch Default Currency ---
-    # We assume the first invoice's company currency, or fallback to system default
+    # 4. Fetch Default Currency
+    # Uses first invoice's company or system default
     company = invoices[0].company if invoices else frappe.defaults.get_user_default("Company")
     company_currency = frappe.get_cached_value('Company', company, 'default_currency')
 
@@ -159,24 +149,21 @@ def get_data(filters):
     for inv in invoices:
         row = inv
         
-        # --- INJECT CURRENCY FOR TOTALS ---
+        # --- Inject Currency ---
         row["currency"] = company_currency
 
-        # --- Handle Values ---
-        if inv.is_return:
-            row["amount"] = 0.0
-            row["return_amount"] = inv.grand_total
-            row["total"] = -1 * inv.grand_total 
-            row["due_amount"] = -1 * inv.outstanding_amount
-            row["paid_amount"] = row["total"] - row["due_amount"]
-        else:
-            row["amount"] = inv.grand_total
-            row["return_amount"] = 0.0
-            row["total"] = inv.grand_total
-            row["due_amount"] = inv.outstanding_amount
-            row["paid_amount"] = inv.grand_total - inv.outstanding_amount
+        # --- Map Values ---
+        # Since DB stores Returns as Negative, we use values as-is.
+        row["amount"] = inv.grand_total
+        row["due_amount"] = inv.outstanding_amount
 
-        # --- Payment Mode ---
+        # Calculate Paid Amount
+        # Formula: Paid = Total - Due
+        # Works for Sales: 500 - 100 = 400
+        # Works for Returns: -500 - (-500) = 0
+        row["paid_amount"] = inv.grand_total - inv.outstanding_amount
+
+        # --- Payment Mode Logic ---
         modes = payment_map.get(inv.invoice_no, [])
         if modes:
             row["payment_mode"] = ", ".join(list(modes))
@@ -188,9 +175,11 @@ def get_data(filters):
             else:
                 row["payment_mode"] = "Linked Payment" 
 
-        # Filter Logic
+        # --- Filter by Payment Mode (Python Side) ---
         if filters.get("mode_of_payment"):
-            if filters.get("mode_of_payment") not in row["payment_mode"]:
+            # If a filter is active, skip rows that don't match
+            current_mode = row.get("payment_mode", "")
+            if filters.get("mode_of_payment") not in current_mode:
                 continue
 
         data.append(row)

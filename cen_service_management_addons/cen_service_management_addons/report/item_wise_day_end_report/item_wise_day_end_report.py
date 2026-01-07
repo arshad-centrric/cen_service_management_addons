@@ -40,7 +40,7 @@ def get_columns():
         {
             "fieldname": "description",
             "label": _("Item Description"),
-            "fieldtype": "Data", # Using Data to keep row height normal. Use 'Small Text' for multiline.
+            "fieldtype": "Data", 
             "width": 200
         },
         {
@@ -49,24 +49,10 @@ def get_columns():
             "fieldtype": "Date",
             "width": 100
         },
-        # --- FINANCIAL COLUMNS ---
+        # --- SINGLE AMOUNT COLUMN (Sales = Positive, Returns = Negative) ---
         {
             "fieldname": "amount",
             "label": _("Amount"),
-            "fieldtype": "Currency",
-            "options": "currency",
-            "width": 120
-        },
-        {
-            "fieldname": "return_amount",
-            "label": _("Return Amount"),
-            "fieldtype": "Currency",
-            "options": "currency",
-            "width": 120
-        },
-        {
-            "fieldname": "total",
-            "label": _("Total (Net)"),
             "fieldtype": "Currency",
             "options": "currency",
             "width": 120
@@ -92,7 +78,7 @@ def get_data(filters):
     # Filter: Date Range
     conditions += " AND si.posting_date BETWEEN %(from_date)s AND %(to_date)s"
 
-    # SQL Query: Join Parent (Sales Invoice) and Child (Sales Invoice Item)
+    # SQL Query
     sql_query = """
         SELECT
             si.name as invoice_no,
@@ -127,19 +113,13 @@ def get_data(filters):
         row["currency"] = company_currency
 
         # --- Logic: Sale vs Return ---
-        if row.is_return:
-            # If Return Invoice:
-            # Amount column is 0
-            row["amount"] = 0.0
-            # Return Amount is the Item's value
-            row["return_amount"] = row["item_amount"]
-            # Total is Negative (Sales - Return)
-            row["total"] = -1 * row["item_amount"]
+        # Standard ERPNext stores return item amounts as negative (because Qty is negative).
+        # However, we add a safety check: IF it is a return BUT amount is positive, we flip it.
+        
+        if row.is_return and row.item_amount > 0:
+            row["amount"] = -1 * row.item_amount
         else:
-            # If Normal Sale:
-            row["amount"] = row["item_amount"]
-            row["return_amount"] = 0.0
-            row["total"] = row["item_amount"]
+            row["amount"] = row.item_amount
         
         data.append(row)
 

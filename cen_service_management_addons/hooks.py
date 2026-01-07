@@ -8,23 +8,57 @@ app_license = "mit"
 
 
 fixtures = [
-    # Export the Client Script attached to Service Job Card
+    # 1. Export the Client Script attached to Service Job Card
     {
         "dt": "Client Script",
         "filters": [
             ["dt", "=", "Service Job Card"]
         ]
     },
-    # Export the specific Custom Field added to Sales Invoice
+    
+    # 2. Export the specific Custom Field added to Sales Invoice
     {
         "dt": "Custom Field",
         "filters": [
             ["dt", "=", "Sales Invoice"],
             ["fieldname", "=", "custom_source_job_card"]
         ]
+    },
+
+    # 3. Export your Custom Roles (The "Hats")
+    {
+        "dt": "Role",
+        "filters": [
+            ["name", "in", ["Evenix Supervisor", "Evenix Accountant"]]
+        ]
+    },
+
+    # 4. Export your Custom Role Profiles (The "bundles" of roles)
+    {
+        "dt": "Role Profile",
+        "filters": [
+            ["name", "in", ["Evenix Admin Profile", "Evenix Supervisor Profile", "Evenix Accountant Profile"]]
+        ]
+    },
+
+    # 5. Export The Permissions (The "Rule Book")
+    {
+        "dt": "Custom DocPerm",
+        "filters": [
+            ["role", "in", ["Evenix Supervisor", "Evenix Accountant"]]
+        ]
     }
 ]
 
+
+doc_events = {
+    "Sales Invoice": {
+        "on_update": "cen_service_management_addons.utils.update_job_card_invoice_status",
+        "on_submit": "cen_service_management_addons.utils.update_job_card_invoice_status",
+        "on_cancel": "cen_service_management_addons.utils.update_job_card_invoice_status",
+        "on_trash":  "cen_service_management_addons.utils.update_job_card_invoice_status"
+    }
+}
 
 
 # Apps

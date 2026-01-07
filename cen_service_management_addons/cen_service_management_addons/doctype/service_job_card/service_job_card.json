@@ -17,6 +17,7 @@
   "job_details_column",
   "date",
   "instructions",
+  "invoice_status",
   "section_break_dchm",
   "make",
   "column_break_ekde",
@@ -62,7 +63,8 @@
   {
    "fieldname": "contact_number",
    "fieldtype": "Data",
-   "label": "Contact Number"
+   "label": "Contact Number",
+   "read_only": 1
   },
   {
    "fieldname": "job_details_column",
@@ -133,14 +135,24 @@
   {
    "fieldname": "address_display",
    "fieldtype": "Small Text",
-   "label": "Address"
+   "label": "Address",
+   "read_only": 1
+  },
+  {
+   "default": "To Be Billed",
+   "depends_on": "eval: doc.docstatus == 1",
+   "fieldname": "invoice_status",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Invoice Status",
+   "read_only": 1
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-01-06 08:32:58.636682",
+ "modified": "2026-01-06 21:11:55.602254",
  "modified_by": "Administrator",
  "module": "Cen Service Management Addons",
  "name": "Service Job Card",

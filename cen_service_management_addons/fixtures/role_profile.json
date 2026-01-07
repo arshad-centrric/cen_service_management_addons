@@ -1,0 +1,209 @@
+[
+ {
+  "docstatus": 0,
+  "doctype": "Role Profile",
+  "modified": "2026-01-07 08:26:23.251692",
+  "name": "Evenix Supervisor Profile",
+  "role_profile": "Evenix Supervisor Profile",
+  "roles": [
+   {
+    "parent": "Evenix Supervisor Profile",
+    "parentfield": "roles",
+    "parenttype": "Role Profile",
+    "role": "Employee"
+   },
+   {
+    "parent": "Evenix Supervisor Profile",
+    "parentfield": "roles",
+    "parenttype": "Role Profile",
+    "role": "Evenix Supervisor"
+   },
+   {
+    "parent": "Evenix Supervisor Profile",
+    "parentfield": "roles",
+    "parenttype": "Role Profile",
+    "role": "Customer"
+   },
+   {
+    "parent": "Evenix Supervisor Profile",
+    "parentfield": "roles",
+    "parenttype": "Role Profile",
+    "role": "Stock User"
+   }
+  ]
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Role Profile",
+  "modified": "2026-01-07 08:57:47.345134",
+  "name": "Evenix Admin Profile",
+  "role_profile": "Evenix Admin Profile",
+  "roles": [
+   {
+    "parent": "Evenix Admin Profile",
+    "parentfield": "roles",
+    "parenttype": "Role Profile",
+    "role": "Customer"
+   },
+   {
+    "parent": "Evenix Admin Profile",
+    "parentfield": "roles",
+    "parenttype": "Role Profile",
+    "role": "Stock User"
+   },
+   {
+    "parent": "Evenix Admin Profile",
+    "parentfield": "roles",
+    "parenttype": "Role Profile",
+    "role": "Stock Manager"
+   },
+   {
+    "parent": "Evenix Admin Profile",
+    "parentfield": "roles",
+    "parenttype": "Role Profile",
+    "role": "System Manager"
+   },
+   {
+    "parent": "Evenix Admin Profile",
+    "parentfield": "roles",
+    "parenttype": "Role Profile",
+    "role": "Supplier"
+   },
+   {
+    "parent": "Evenix Admin Profile",
+    "parentfield": "roles",
+    "parenttype": "Role Profile",
+    "role": "Sales Manager"
+   },
+   {
+    "parent": "Evenix Admin Profile",
+    "parentfield": "roles",
+    "parenttype": "Role Profile",
+    "role": "Sales Master Manager"
+   },
+   {
+    "parent": "Evenix Admin Profile",
+    "parentfield": "roles",
+    "parenttype": "Role Profile",
+    "role": "Sales User"
+   },
+   {
+    "parent": "Evenix Admin Profile",
+    "parentfield": "roles",
+    "parenttype": "Role Profile",
+    "role": "Purchase Manager"
+   },
+   {
+    "parent": "Evenix Admin Profile",
+    "parentfield": "roles",
+    "parenttype": "Role Profile",
+    "role": "Purchase Master Manager"
+   },
+   {
+    "parent": "Evenix Admin Profile",
+    "parentfield": "roles",
+    "parenttype": "Role Profile",
+    "role": "Purchase User"
+   },
+   {
+    "parent": "Evenix Admin Profile",
+    "parentfield": "roles",
+    "parenttype": "Role Profile",
+    "role": "Accounts Manager"
+   },
+   {
+    "parent": "Evenix Admin Profile",
+    "parentfield": "roles",
+    "parenttype": "Role Profile",
+    "role": "Accounts User"
+   },
+   {
+    "parent": "Evenix Admin Profile",
+    "parentfield": "roles",
+    "parenttype": "Role Profile",
+    "role": "Item Manager"
+   },
+   {
+    "parent": "Evenix Admin Profile",
+    "parentfield": "roles",
+    "parenttype": "Role Profile",
+    "role": "Evenix Accountant"
+   },
+   {
+    "parent": "Evenix Admin Profile",
+    "parentfield": "roles",
+    "parenttype": "Role Profile",
+    "role": "Evenix Supervisor"
+   },
+   {
+    "parent": "Evenix Admin Profile",
+    "parentfield": "roles",
+    "parenttype": "Role Profile",
+    "role": "Delivery Manager"
+   },
+   {
+    "parent": "Evenix Admin Profile",
+    "parentfield": "roles",
+    "parenttype": "Role Profile",
+    "role": "Delivery User"
+   },
+   {
+    "parent": "Evenix Admin Profile",
+    "parentfield": "roles",
+    "parenttype": "Role Profile",
+    "role": "Manufacturing Manager"
+   },
+   {
+    "parent": "Evenix Admin Profile",
+    "parentfield": "roles",
+    "parenttype": "Role Profile",
+    "role": "Manufacturing User"
+   }
+  ]
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Role Profile",
+  "modified": "2026-01-07 08:26:41.803005",
+  "name": "Evenix Accountant Profile",
+  "role_profile": "Evenix Accountant Profile",
+  "roles": [
+   {
+    "parent": "Evenix Accountant Profile",
+    "parentfield": "roles",
+    "parenttype": "Role Profile",
+    "role": "Employee"
+   },
+   {
+    "parent": "Evenix Accountant Profile",
+    "parentfield": "roles",
+    "parenttype": "Role Profile",
+    "role": "Evenix Accountant"
+   },
+   {
+    "parent": "Evenix Accountant Profile",
+    "parentfield": "roles",
+    "parenttype": "Role Profile",
+    "role": "Accounts User"
+   },
+   {
+    "parent": "Evenix Accountant Profile",
+    "parentfield": "roles",
+    "parenttype": "Role Profile",
+    "role": "Accounts Manager"
+   },
+   {
+    "parent": "Evenix Accountant Profile",
+    "parentfield": "roles",
+    "parenttype": "Role Profile",
+    "role": "Customer"
+   },
+   {
+    "parent": "Evenix Accountant Profile",
+    "parentfield": "roles",
+    "parenttype": "Role Profile",
+    "role": "Stock User"
+   }
+  ]
+ }
+]
