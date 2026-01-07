@@ -1,41 +1,53 @@
 import frappe
 
-def update_job_card_invoice_status(doc, method):
+# --- 1. The Core Logic (Reusable) ---
+def sync_job_card_status(job_card_id):
     """
-    Updates the 'invoice_status' field on the Service Job Card 
-    whenever a linked Sales Invoice is touched.
+    Looks at the Sales Invoice linked to the Job Card ID 
+    and updates the Job Card's status field.
     """
-    # 1. Check if this Invoice is linked to a Job Card
-    # Ensure 'custom_source_job_card' matches your actual field name in Sales Invoice
-    job_card_id = doc.get("custom_source_job_card")
-    
     if not job_card_id:
         return
 
-    # 2. Find the "Best" Status for this Job Card
-    # We search for ANY Sales Invoice linked to this Job Card that is:
-    # - Not a Return Invoice (is_return=0)
-    # - Not Cancelled (docstatus < 2)
-    
+    # Find the linked Sales Invoice status from the Database
+    # We query the DB directly to ensure we get the latest 'Paid'/'Unpaid' status
     valid_invoice = frappe.db.get_value(
         "Sales Invoice",
         {
             "custom_source_job_card": job_card_id,
-            "docstatus": ["<", 2], # 0=Draft, 1=Submitted
-            "is_return": 0
+            "docstatus": ["<", 2],  # Not Cancelled
+            "is_return": 0          # Not a Return
         },
-        ["status", "name"],
-        as_dict=True
+        "status"
     )
 
-    # 3. Determine the Status
-    if valid_invoice:
-        # Uses the standard status (Draft, Unpaid, Overdue, Paid)
-        new_status = valid_invoice.status
-    else:
-        # If no valid invoice exists, reset to default
-        new_status = "To Be Billed"
+    # Determine Status
+    new_status = valid_invoice if valid_invoice else "To Be Billed"
 
-    # 4. Update the Service Job Card
-    # We use update_modified=False to avoid changing the "Modified By" timestamp repeatedly
+    # Update the Job Card (update_modified=False prevents "Modified By" timestamp jumps)
     frappe.db.set_value("Service Job Card", job_card_id, "invoice_status", new_status, update_modified=False)
+
+
+# --- 2. Hook for Sales Invoice ---
+# Triggers when Invoice is Created, Saved, or Cancelled
+def update_job_card_invoice_status(doc, method):
+    job_card_id = doc.get("custom_source_job_card")
+    sync_job_card_status(job_card_id)
+
+
+# --- 3. Hook for Payment Entry ---
+# Triggers when a Payment is Submitted or Cancelled
+def update_job_card_from_payment(doc, method):
+    """
+    When a Payment is made, find the Invoices it paid, 
+    then find the Job Cards for those Invoices and update them.
+    """
+    # Loop through the "Payment References" table to find linked Invoices
+    for ref in doc.get("references") or []:
+        if ref.reference_doctype == "Sales Invoice" and ref.reference_name:
+            
+            # Fetch the Job Card ID linked to this specific Invoice
+            job_card_id = frappe.db.get_value("Sales Invoice", ref.reference_name, "custom_source_job_card")
+            
+            if job_card_id:
+                sync_job_card_status(job_card_id)

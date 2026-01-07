@@ -52,11 +52,17 @@ fixtures = [
 
 
 doc_events = {
+    
     "Sales Invoice": {
         "on_update": "cen_service_management_addons.utils.update_job_card_invoice_status",
         "on_submit": "cen_service_management_addons.utils.update_job_card_invoice_status",
         "on_cancel": "cen_service_management_addons.utils.update_job_card_invoice_status",
         "on_trash":  "cen_service_management_addons.utils.update_job_card_invoice_status"
+    },
+
+    "Payment Entry": {
+        "on_submit": "cen_service_management_addons.utils.update_job_card_from_payment",
+        "on_cancel": "cen_service_management_addons.utils.update_job_card_from_payment"
     }
 }
 
