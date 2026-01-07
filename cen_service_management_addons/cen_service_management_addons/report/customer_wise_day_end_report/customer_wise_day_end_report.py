@@ -88,8 +88,6 @@ def get_data(filters):
     conditions += " AND si.posting_date BETWEEN %(from_date)s AND %(to_date)s"
 
     # 2. SQL Query 
-    # We fetch raw values directly from DB. 
-    # ERPNext automatically stores Return Invoices as negative numbers.
     sql_query = """
         SELECT
             si.name as invoice_no,
@@ -127,7 +125,9 @@ def get_data(filters):
     """, {"invoices": invoice_ids}, as_dict=1)
 
     for lp in linked_payments:
-        payment_map.setdefault(lp.invoice, set()).add(lp.mode_of_payment)
+        # Add only if mode_of_payment is not None
+        if lp.mode_of_payment:
+            payment_map.setdefault(lp.invoice, set()).add(lp.mode_of_payment)
 
     # B. Fetch from Sales Invoice Payment (POS / Internal)
     internal_payments = frappe.db.sql("""
@@ -137,10 +137,11 @@ def get_data(filters):
     """, {"invoices": invoice_ids}, as_dict=1)
 
     for ip in internal_payments:
-        payment_map.setdefault(ip.invoice, set()).add(ip.mode_of_payment)
+        # Add only if mode_of_payment is not None
+        if ip.mode_of_payment:
+            payment_map.setdefault(ip.invoice, set()).add(ip.mode_of_payment)
 
     # 4. Fetch Default Currency
-    # Uses first invoice's company or system default
     company = invoices[0].company if invoices else frappe.defaults.get_user_default("Company")
     company_currency = frappe.get_cached_value('Company', company, 'default_currency')
 
@@ -153,20 +154,18 @@ def get_data(filters):
         row["currency"] = company_currency
 
         # --- Map Values ---
-        # Since DB stores Returns as Negative, we use values as-is.
         row["amount"] = inv.grand_total
         row["due_amount"] = inv.outstanding_amount
-
-        # Calculate Paid Amount
-        # Formula: Paid = Total - Due
-        # Works for Sales: 500 - 100 = 400
-        # Works for Returns: -500 - (-500) = 0
         row["paid_amount"] = inv.grand_total - inv.outstanding_amount
 
         # --- Payment Mode Logic ---
-        modes = payment_map.get(inv.invoice_no, [])
-        if modes:
-            row["payment_mode"] = ", ".join(list(modes))
+        modes = payment_map.get(inv.invoice_no, set())
+        
+        # FIX: Filter out None values before joining to prevent TypeError
+        valid_modes = [m for m in modes if m]
+        
+        if valid_modes:
+            row["payment_mode"] = ", ".join(valid_modes)
         else:
             if inv.is_return:
                 row["payment_mode"] = "Credit Note"
@@ -177,7 +176,6 @@ def get_data(filters):
 
         # --- Filter by Payment Mode (Python Side) ---
         if filters.get("mode_of_payment"):
-            # If a filter is active, skip rows that don't match
             current_mode = row.get("payment_mode", "")
             if filters.get("mode_of_payment") not in current_mode:
                 continue

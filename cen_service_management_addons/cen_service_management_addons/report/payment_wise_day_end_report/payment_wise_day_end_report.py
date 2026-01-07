@@ -41,7 +41,7 @@ def get_columns():
             "fieldname": "paid_amount",
             "label": _("Paid Amount"),
             "fieldtype": "Currency",
-            "options": "currency", # Trigger for total row
+            "options": "currency", 
             "width": 120
         },
         {
@@ -53,11 +53,9 @@ def get_columns():
         {
             "fieldname": "reference_no",
             "label": _("Payment Ref"),
-            "fieldtype": "Link",
-            "options": "Payment Entry",
+            "fieldtype": "Data", # Changed to Data because it might be a Payment Entry OR an Invoice Name
             "width": 140
         },
-        # --- HIDDEN CURRENCY ---
         {
             "fieldname": "currency",
             "label": _("Currency"),
@@ -69,51 +67,72 @@ def get_columns():
     ]
 
 def get_data(filters):
-    conditions = ""
+    conditions_pe = ""
+    conditions_pos = ""
     
-    # Filter: Customer (applied to the Payment Entry Party)
-    if filters.get("customer"):
-        conditions += " AND pe.party = %(customer)s"
-        
+    # --- 1. BUILD CONDITIONS ---
+    
     # Filter: Date Range
-    conditions += " AND pe.posting_date BETWEEN %(from_date)s AND %(to_date)s"
+    conditions_pe += " AND pe.posting_date BETWEEN %(from_date)s AND %(to_date)s"
+    conditions_pos += " AND si.posting_date BETWEEN %(from_date)s AND %(to_date)s"
 
+    # Filter: Customer
+    if filters.get("customer"):
+        conditions_pe += " AND pe.party = %(customer)s"
+        conditions_pos += " AND si.customer = %(customer)s"
+        
     # Filter: Payment Mode
     if filters.get("mode_of_payment"):
-        conditions += " AND pe.mode_of_payment = %(mode_of_payment)s"
+        conditions_pe += " AND pe.mode_of_payment = %(mode_of_payment)s"
+        conditions_pos += " AND sip.mode_of_payment = %(mode_of_payment)s"
 
-    # SQL Query: Left Joins are key here
-    # 1. Start with Payment Entry (pe)
-    # 2. LEFT JOIN Reference (ref) to get Invoice details (if any)
-    # 3. LEFT JOIN Sales Invoice (si) to get Job Card (if any)
-    
+    # --- 2. SQL QUERY (UNION) ---
+    # We combine two queries: 
+    # A. Standard Payment Entries
+    # B. Payments inside Invoices (POS style)
+
     sql_query = """
+        /* QUERY A: STANDARD PAYMENT ENTRIES */
         SELECT
             pe.name as reference_no,
             pe.posting_date,
             pe.party_name as customer,
             pe.mode_of_payment,
             
-            /* If we have a reference (Invoice), use allocated amount. 
-               If not (Unallocated), use the full paid amount. */
-            COALESCE(ref.allocated_amount, pe.paid_amount) as paid_amount,
+            /* Handle Refunds: If type is 'Pay', flip sign */
+            (CASE WHEN pe.payment_type = 'Pay' THEN -1 ELSE 1 END) * COALESCE(ref.allocated_amount, pe.paid_amount) as paid_amount,
             
             ref.reference_name as invoice_no,
             si.custom_source_job_card as source_job_card
             
-        FROM
-            `tabPayment Entry` pe
-        LEFT JOIN
-            `tabPayment Entry Reference` ref ON ref.parent = pe.name
-        LEFT JOIN
-            `tabSales Invoice` si ON ref.reference_name = si.name
-        WHERE
-            pe.docstatus = 1
-            AND pe.party_type = 'Customer'
-            {conditions}
-        ORDER BY
-            pe.posting_date DESC, pe.name DESC
-    """.format(conditions=conditions)
+        FROM `tabPayment Entry` pe
+        LEFT JOIN `tabPayment Entry Reference` ref ON ref.parent = pe.name
+        LEFT JOIN `tabSales Invoice` si ON ref.reference_name = si.name
+        WHERE pe.docstatus = 1 AND pe.party_type = 'Customer'
+        {conditions_pe}
+
+        UNION ALL
+
+        /* QUERY B: INVOICE PAYMENTS (POS / DIRECT) */
+        SELECT
+            sip.parent as reference_no, /* The Invoice itself is the reference */
+            si.posting_date,
+            si.customer,
+            sip.mode_of_payment,
+            
+            /* Handle Refunds: If Invoice is Return, flip sign */
+            (CASE WHEN si.is_return = 1 THEN -1 ELSE 1 END) * sip.amount as paid_amount,
+            
+            si.name as invoice_no,
+            si.custom_source_job_card as source_job_card
+            
+        FROM `tabSales Invoice Payment` sip
+        JOIN `tabSales Invoice` si ON sip.parent = si.name
+        WHERE si.docstatus = 1
+        {conditions_pos}
+        
+        ORDER BY posting_date DESC, reference_no DESC
+    """.format(conditions_pe=conditions_pe, conditions_pos=conditions_pos)
 
     payments = frappe.db.sql(sql_query, filters, as_dict=1)
     
@@ -125,9 +144,12 @@ def get_data(filters):
     for row in payments:
         row["currency"] = company_currency
         
-        # If there is no invoice linked, invoice_no and source_job_card will automatically be None/Null
-        # which will show as empty in the grid (exactly as requested).
-        
+        # Clean up Reference No for POS
+        # If the reference is the same as the invoice, it looks cleaner to show "Internal" or just the Invoice Name
+        if row["reference_no"] == row["invoice_no"]:
+             # Optional: You can mark it as 'Invoice Payment' or keep the Invoice ID
+             pass 
+
         data.append(row)
 
     return data
